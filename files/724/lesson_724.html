@@ -199,10 +199,30 @@ footer{padding:80px 0 60px;text-align:center;color:var(--ink3);font-size:13px}
 .qs.side .choice{display:flex;margin:6px 0 0}
 .qs.side .choice span{white-space:normal;padding:3px 12px}
 .qs.side .ans{font-size:14.5px}
+.qs.side .tvguide{flex:none;display:flex;flex-direction:column;gap:6px;word-break:keep-all}
+.qs.side .tvguide:empty{display:none}
+.tvguide .how{margin:0;padding:10px 16px;border-radius:18px;background:#FFF7E6;box-shadow:inset 0 0 0 1.5px #F5C66A;font-size:clamp(14px,1.1vw,16px);line-height:1.55;display:flex;flex-direction:column;gap:2px}
+.tvguide .how span{color:#8A8A8A;font-weight:500}
+.tvguide .how span.now{color:#0D0D0D;font-weight:700}
+.tvguide .how span.now b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.tvguide .how span.done{color:#0F8A5F}.tvguide .how span.done::after{content:" ✓";font-weight:900}
+.tvguide .tvbox:empty{display:none}
+.tvguide .wsc{background:#0E1326;color:#fff;border-radius:18px;padding:10px 16px;font-size:clamp(14px,1.1vw,16px);font-weight:500;line-height:1.55}
+.tvguide .wsc b{color:#FFD65A}.tvguide .wsc .t{font-weight:900;color:#fff}
+.tvguide .wsc .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tvguide .wsc .row span{font-size:13.5px;font-weight:700;border-radius:999px;padding:3px 11px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.75)}
+.tvguide .wsc .row span.ok{background:rgba(60,220,150,.25);color:#7CF0BE}
+.tvguide .wsc .row span.cur{box-shadow:inset 0 0 0 2px #FFB340;color:#fff}
+.tvguide .wsc .row button{border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#0D0D0D;font:inherit;font-size:14px;font-weight:700;min-height:34px;padding:2px 12px;cursor:pointer}
+.tvguide .wsc .row button:disabled{background:rgba(255,255,255,.25);color:rgba(255,255,255,.6);cursor:default}
 .pre{display:inline-block;font-size:12px;font-weight:700;color:#8A5300;background:rgba(255,196,77,.3);border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:2px}
 
 /* 3D·영상 시뮬레이션은 화면 높이에 가깝게 (2026-11-17: 세로가 너무 납작하다는 요청) — 제목 줄만큼 쪽이 조금 내려간다 */
 .screen:has(.simwrap.tv){height:auto}
+/* 시뮬레이션 아래에 문항이 붙은 쪽(4쪽): 화면 높이에 가두지 않고 문항만큼 늘린다 */
+.qs.rq small{font-size:.8em;color:var(--ink2);font-weight:500;margin-left:6px}.qs.rq .pcs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 8px}.qs.rq .pcs span{border-radius:12px;padding:4px 14px;background:#fff;box-shadow:0 0 0 1.5px var(--line);font-weight:700}.qs.rq .sent .bl{margin:0 2px}
+.screen:has(.simwrap + .qs){height:auto}
+.screen:has(.simwrap + .qs) .simwrap{flex:none;height:calc(100vh - 110px);margin-bottom:18px}
 .simwrap.tv{min-height:calc(100vh - 96px)}
 
 /* 724 */
@@ -444,6 +464,12 @@ const tvIO=new IntersectionObserver(es=>es.forEach(e=>{const w=e.target;let f=w.
   if(e.isIntersecting&&!f){f=document.createElement('iframe');f.title='일식과 월식 (실시간 3D)';f.allow='fullscreen';f.src=tvURL(w.dataset.tvsrc)+'#'+encodeURIComponent(w.dataset.tvstate||'{}');f.onload=()=>{const r=w.getBoundingClientRect(),vis=r.top<innerHeight*.7&&r.bottom>innerHeight*.3;if(f.contentWindow)f.contentWindow.postMessage({type:'active',on:vis},'*');};w.prepend(f);}
   else if(!e.isIntersecting&&f)w.removeChild(f);}),{rootMargin:'25% 0px'});
 $$('.simwrap.tv').forEach(w=>tvIO.observe(w));
+/* 미리 받기(2026-11-30): 3D 파일이 커서 처음 넘길 때 와이파이에서 검은 화면이 오래 갔다.
+   수업자료를 열면 숨은 창으로 한 번 받아 브라우저에 넣어 두고(#prefetch → 시뮬레이션은 아무것도 안 돌림), 쪽에 오면 304로 바로 쓴다.
+   fetch()나 sandbox 창으로 받으면 브라우저가 iframe과 따로 보관해서 다시 받으므로 같은 모양의 iframe으로 받는다. */
+addEventListener('load',()=>{const u=[...new Set($$('.simwrap.tv').map(w=>tvURL(w.dataset.tvsrc)))];
+  u.forEach(src=>{const p=document.createElement('iframe');p.tabIndex=-1;p.setAttribute('aria-hidden','true');
+    p.style.cssText='position:absolute;width:1px;height:1px;left:-9px;top:0;border:0;visibility:hidden';p.onload=()=>setTimeout(()=>p.remove(),0);p.src=src+'#prefetch';document.body.appendChild(p);});});
 const visIO=new IntersectionObserver(es=>es.forEach(e=>{const f=e.target.querySelector('iframe');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'active',on:e.isIntersecting},'*');}),{threshold:.3});
 $$('.simwrap').forEach(w=>visIO.observe(w));
 addEventListener('message',e=>{const d=e.data||{};if(d.type==='simkey')key({key:d.key,shiftKey:d.shift,preventDefault(){}});});
