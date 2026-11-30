@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>777 달의 위상 변화 · 수행평가 전 단계 학습</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#FFFFFF;overflow:hidden}
+body{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#0D0D0D;-webkit-font-smoothing:antialiased;word-break:keep-all}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#FFFFFF}
+.slide{position:absolute;left:0;top:0;width:1280px;height:664px;padding:30px 60px 16px;display:none;flex-direction:column}
+.slide.active{display:flex;animation:fadein .4s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.eb{font-size:20px;font-weight:700;color:#8A8A8A;letter-spacing:-.01em}
+h1{font-size:92px;font-weight:900;letter-spacing:-.045em;line-height:1.1;margin:14px 0 18px}
+h2{font-size:42px;font-weight:900;letter-spacing:-.035em;line-height:1.2;margin:2px 0 12px}
+.sub{font-size:28px;color:#5D5D5D;font-weight:500;margin:0;line-height:1.45}
+mark{background:rgba(255,179,64,.45);color:inherit;border-radius:6px;padding:0 .14em;font-weight:700}
+b{font-weight:700}
+.pts{list-style:none;margin:0;padding:0;font-size:29px;line-height:1.45;font-weight:500}
+.pts li{margin:0 0 14px;padding-left:30px;position:relative}
+.pts li::before{content:"";position:absolute;left:2px;top:.62em;width:11px;height:11px;border-radius:50%;background:#0D0D0D}
+.box{background:#F7F7F7;border-radius:28px;padding:20px 26px}
+.row{display:flex;gap:26px;align-items:stretch;min-height:0}
+.grow{flex:1;min-height:0}
+.fig{min-height:0;min-width:0}
+.fig svg{display:block;width:100%;height:100%}
+.pill{display:inline-block;background:#F0F0F0;border-radius:999px;padding:4px 18px;font-weight:700}
+.lbl{font-size:22px;font-weight:700;color:#5D5D5D;margin-bottom:6px}
+button{font-family:inherit;border:0;border-radius:999px;background:#F0F0F0;color:#0D0D0D;font-weight:700;cursor:pointer;transition:background .2s,color .2s,transform .1s;-webkit-tap-highlight-color:transparent}
+button:hover{background:#E6E6E6}
+button:active{transform:scale(.97)}
+button.on,button.on:hover,button.pri{background:#0D0D0D;color:#FFFFFF}
+button.pri:hover{background:#2B2B2B}
+button:disabled{color:#8A8A8A;background:#F0F0F0;cursor:default;transform:none}
+
+/* 표지 */
+.cover h1{font-size:100px;margin-top:60px}
+.chap{justify-content:center}
+.chap h1{font-size:96px}
+.chap .eb{font-size:26px}
+
+/* 아래 막대 */
+#bar{position:absolute;left:0;top:664px;width:1280px;height:56px;display:flex;align-items:center;gap:12px;padding:0 22px;border-top:1px solid #ECECEC;background:#FFFFFF}
+#bar .t{font-size:18px;color:#8A8A8A;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar button{font-size:20px;padding:0 22px;height:42px}
+#cnt{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;min-width:84px;text-align:center}
+#dots{display:flex;gap:6px;align-items:center}
+#dots i{width:8px;height:8px;border-radius:50%;background:#E3E3E3;display:block}
+#dots i.on{background:#0D0D0D;width:22px;border-radius:999px}
+
+/* 시뮬레이션 */
+.how{display:flex;gap:6px 22px;flex-wrap:wrap;background:#F7F7F7;border-radius:16px;padding:9px 18px;font-size:22px;font-weight:500;margin-bottom:10px;line-height:1.4}
+.sim{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;border-radius:24px;box-shadow:0 0 0 1px #ECECEC;padding:10px 14px 12px}
+.panes{flex:1;min-height:0;display:flex;gap:14px}
+.pane{flex:1;min-width:0;display:flex;flex-direction:column}
+.pane+.pane{border-left:1px solid #ECECEC;padding-left:14px}
+.ptitle{font-size:24px;font-weight:900;text-align:center;letter-spacing:-.02em;height:34px}
+.cw{flex:1;min-height:0;position:relative}
+.cw canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.cw canvas:active{cursor:grabbing}
+.ctrls{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding-top:8px}
+.ctrls button{font-size:21px;padding:0 18px;height:46px}
+.ctrls .sep{width:1px;height:30px;background:#E3E3E3;margin:0 6px}
+.intro{position:absolute;inset:0;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;border-radius:24px;z-index:5;transition:opacity .5s,transform .5s;cursor:pointer}
+.intro .card{background:#FFFFFF;border-radius:24px;box-shadow:0 0 0 1px #ECECEC;padding:26px 38px;font-size:31px;line-height:1.75;font-weight:500;max-width:1000px}
+.intro .card .hint{font-size:20px;color:#8A8A8A;margin-top:8px}
+.intro.gone{opacity:0;transform:translateY(-60px) scale(.9);pointer-events:none}
+.toast{position:absolute;left:50%;top:54px;transform:translateX(-50%);background:rgba(13,13,13,.86);color:#FFFFFF;font-size:22px;font-weight:700;padding:8px 20px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:4;white-space:nowrap}
+.toast.show{opacity:1}
+
+/* 교사 안내 */
+.steps{margin:6px 0 0;padding:0;list-style:none;counter-reset:s;font-size:32px;line-height:1.5;font-weight:500}
+.steps li{counter-increment:s;padding:10px 0 10px 64px;position:relative;border-bottom:1px solid #ECECEC}
+.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:44px;height:44px;border-radius:50%;background:#0D0D0D;color:#FFFFFF;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.note{margin-top:20px;font-size:30px;font-weight:700}
+
+/* 약속 카드 */
+.cards3{display:flex;gap:22px;flex:1;min-height:0;margin-top:6px}
+.cards3 .card{flex:1;background:#F7F7F7;border-radius:28px;padding:22px 24px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cards3 .fig{flex:1;width:100%}
+.cards3 .ct{font-size:32px;font-weight:900;letter-spacing:-.03em;margin-top:8px}
+.cards3 .cd{font-size:27px;font-weight:500;color:#0D0D0D;margin-top:4px}
+
+/* 설명 쪽 틀: 상자 두 개 + 핵심 세 줄 */
+.pair{display:flex;gap:20px;flex:1;min-height:0;margin-top:4px}
+.stack{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;margin-top:4px}
+.card2{flex:1;min-width:0;min-height:0;background:#F7F7F7;border-radius:28px;padding:16px 22px 16px;display:flex;flex-direction:column}
+.card2 .tag{align-self:flex-start;background:#FFFFFF;border-radius:999px;padding:3px 16px;font-size:20px;font-weight:700;color:#5D5D5D}
+.card2 .fig{flex:1;min-height:0;margin-top:8px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:18px}
+.keys>div{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:500;line-height:1.38}
+.keys i{flex:none;width:38px;height:38px;border-radius:50%;background:#0D0D0D;color:#FFFFFF;font-style:normal;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center}
+.keys i.ic{background:none;width:48px}
+.keys.col{flex:.85;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:center;gap:0;margin:0}
+.keys.col>div{padding:18px 4px;border-bottom:1px solid #ECECEC;font-size:27px}
+.keys.col>div:last-child{border-bottom:0}
+.keys .choose{display:flex;gap:8px;margin-top:8px;font-size:23px}
+
+/* 짝 대응 */
+.map3{display:flex;gap:18px;margin-top:34px}
+.map3 div{flex:1;background:#F7F7F7;border-radius:28px;padding:22px 20px;text-align:center;font-size:30px;font-weight:700}
+.map3 div span{display:block;font-size:22px;color:#8A8A8A;font-weight:700;margin-bottom:4px}
+.map3 div em{font-style:normal;font-weight:900;font-size:36px}
+
+/* 두 선 */
+.legend{display:flex;flex-direction:column;gap:16px;font-size:27px;font-weight:500;line-height:1.4}
+.legend .it{background:#F7F7F7;border-radius:24px;padding:16px 22px}
+.legend .k{display:flex;align-items:center;gap:14px;font-weight:900;font-size:29px;margin-bottom:2px}
+.legend svg{flex:none}
+
+/* 3단계 · 점검표 */
+.guide{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.guide .g{display:flex;align-items:center;gap:20px;background:#F7F7F7;border-radius:24px;padding:14px 22px;font-size:28px;font-weight:500}
+.guide .g .n{flex:none;min-width:96px;font-weight:900;font-size:28px}
+.guide .g .tx{flex:1}
+.guide .g button{flex:none;font-size:22px;padding:0 22px;height:48px;background:#FFFFFF}
+.guide .g button:hover{background:#ECECEC}
+.check{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.check li{display:flex;align-items:center;gap:16px;background:#F7F7F7;border-radius:28px;padding:26px 26px;font-size:30px;font-weight:500;cursor:pointer;user-select:none;transition:background .2s}
+.check li i{flex:none;width:40px;height:40px;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 2px #E3E3E3;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;color:transparent}
+.check li.done{background:rgba(34,197,130,.14)}
+.check li.done i{background:#0F8A5F;box-shadow:none;color:#FFFFFF}
+.check li.done i::after{content:"✓";font-size:22px}
+.choose{display:flex;gap:10px;margin-top:6px}
+.choose span{background:#FFFFFF;border-radius:999px;padding:4px 20px;font-weight:700;box-shadow:inset 0 0 0 2px #0D0D0D}
+.pane{position:relative}
+.ptitle.ov{position:absolute;left:6px;top:2px;height:auto;text-align:left;font-size:21px;color:#5D5D5D;z-index:1;pointer-events:none}
+@keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(255,179,64,0)}50%{background:#FFB340;box-shadow:0 0 0 7px rgba(255,179,64,.32)}}
+.ctrls button.blink:not(.on){animation:blink 1.2s ease-in-out infinite}
+.sim.side{flex-direction:row}
+.sim.side .ctrls{width:252px;flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-content:center;padding:0 0 0 14px;margin-left:14px;border-left:1px solid #ECECEC}
+.sim.side .ctrls>*:not(.pos){grid-column:1/-1}
+.sim.side .ctrls button{padding:0 6px;font-size:20px}
+.sim.side .ctrls .sep{width:auto;height:1px;margin:4px 0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="hatch" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="11" stroke="#0D0D0D" stroke-width="1.8"/></pattern>
+  <pattern id="pen" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#0D0D0D" stroke-width="1.1"/></pattern>
+  <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0D0D0D"/></marker>
+</defs></svg>
+
+<div id="stage">
+
+<!-- 1 표지 -->
+<section class="slide cover" id="s-cover" data-title="표지">
+  <div class="eb">Ⅶ. 태양계 · 달의 위상 변화 | 수행평가 전 단계 학습</div>
+  <h1>달은 왜<br>모양이 변하는 것일까?</h1>
+  <p class="sub">농구공으로 원리를 이해하고, 태양–지구–달에 적용해 봅시다.</p>
+  <div class="fig grow" data-fig="cover" style="margin-top:18px"></div>
+</section>
+
+<!-- 2 선생님 안내 (수업자료에만) -->
+<section class="slide" data-teacher id="s-teacher" data-title="오늘 이렇게 해요">
+  <div class="eb">선생님 안내</div>
+  <h2>오늘 이렇게 해요</h2>
+  <ol class="steps">
+    <li><b>종이 학습지</b>에 반·번호·이름을 써요</li>
+    <li>디벗으로 <b>웹 학습지</b>를 열어요 → 이 슬라이드가 그대로 들어 있어요</li>
+    <li>슬라이드를 넘기며 <mark>혼자 힘으로</mark> 학습지를 채워요</li>
+    <li>막히면 <b>시뮬레이션</b>을 직접 돌려서 확인해요</li>
+    <li>다 하면 마지막 쪽 <b>점검표</b>로 빠진 곳을 찾아요</li>
+  </ol>
+  <div class="note">다음 시간 → 이 내용으로 <mark>수행평가</mark></div>
+</section>
+
+<!-- 3 그리기 약속 -->
+<section class="slide" id="s-rule" data-title="그리기 약속 3가지">
+  <div class="eb">시작하기 전에</div>
+  <h2>그리기 약속 3가지</h2>
+  <div class="cards3">
+    <div class="card"><div class="fig" data-fig="conv-top"></div><div class="ct">위에서 본 모습</div><div class="cd">하늘에서 <mark>내려다본</mark> 모습</div></div>
+    <div class="card"><div class="fig" data-fig="conv-side"></div><div class="ct">옆에서 본 모습</div><div class="cd">내 <mark>눈높이</mark>에서 본 모습</div></div>
+    <div class="card"><div class="fig" data-fig="conv-hatch"></div><div class="ct">어두운 곳 = 빗금</div><div class="cd">밝은 곳은 <mark>비워 두기</mark></div></div>
+  </div>
+</section>
+
+<!-- 4 1단계 머리 -->
+<section class="slide chap" id="s-chap1" data-title="1단계 사고 실험">
+  <div class="eb">1단계</div>
+  <h1>사고 실험<br>농구공으로 상상하기</h1>
+  <p class="sub">숫자 1~8을 붙인 농구공을 여러 방향에서 봐요.</p>
+</section>
+
+<!-- 5 ① 핵심 -->
+<section class="slide" id="s-q1" data-title="① 옆에서 보면 절반만 보여요">
+  <div class="eb">1단계 ①</div>
+  <h2>옆에서 보면 공의 절반만 보여요</h2>
+  <div class="pair">
+    <div class="card2" style="flex:1.2"><span class="tag">학습지 ①</span><div class="fig" data-fig="f1"></div></div>
+    <div class="card2"><span class="tag">예) 왼쪽에서 보면</span><div class="fig" data-fig="ex1"></div></div>
+  </div>
+  <div class="keys"><div><i>1</i><span>옆에서는<br><mark>내 쪽 절반</mark>만</span></div><div><i>2</i><span>그래서 숫자는<br><mark>4개</mark>만</span></div><div><i>3</i><span>가운데 2칸 넓게,<br><mark>양 끝 2칸 얇게</mark></span></div></div>
+</section>
+
+<!-- 6 ① 시뮬레이션 -->
+<section class="slide" id="s-sim1" data-title="① 눈을 A·B·C로 옮겨 보기">
+  <div class="eb">1단계 ① 직접 해 보기</div>
+  <h2>눈을 A·B·C로 옮겨 보기</h2>
+  <div class="how"><span>① 눈을 끌거나 [A] [B] [C]를 눌러요</span><span>② 오른쪽 공의 숫자를 <mark>왼쪽부터</mark> 읽어요</span><span>③ 학습지 칸에 써요</span></div>
+  <div class="sim" data-sim="ball" data-letters="ABC" data-angles="A:-90,B:-45,C:45" data-phi="-120" data-sun="0" data-nums="1" data-halfbtn="1">
+    <div class="panes">
+      <div class="pane"><div class="ptitle">위에서 본 모습</div><div class="cw"><canvas class="map"></canvas></div></div>
+      <div class="pane"><div class="ptitle rt">눈이 보는 모습</div><div class="cw"><canvas class="view"></canvas></div></div>
+    </div>
+    <div class="ctrls"></div>
+  </div>
+</section>
+
+<!-- 7 ② 핵심 -->
+<section class="slide" id="s-light" data-title="② 빛은 공의 절반만 비춰요">
+  <div class="eb">1단계 ②</div>
+  <h2>빛은 공의 절반만 비춰요</h2>
+  <div class="pair">
+    <div class="card2" style="flex:1.2"><span class="tag">학습지 ②</span><div class="fig" data-fig="f2"></div></div>
+    <div class="card2"><span class="tag">예) 빛이 위쪽에서 올 때</span><div class="fig" data-fig="ex2"></div></div>
+  </div>
+  <div class="keys"><div><i>1</i><span>빛이 오는 쪽 절반<br>→ <mark>밝아요</mark></span></div><div><i>2</i><span>반대쪽 절반<br>→ <mark>어두워요</mark> (빗금)</span></div><div><i>3</i><span>학습지는 빛이<br><b>왼쪽</b>에서 와요</span></div></div>
+</section>
+
+<!-- 8 ② 시뮬레이션 -->
+<section class="slide" id="s-sim2" data-title="② 빛을 켜고 A에서 보기">
+  <div class="eb">1단계 ② 직접 해 보기</div>
+  <h2>빛을 켜고 A에서 보기</h2>
+  <div class="how"><span>① 학습지에 먼저 빗금을 그려요</span><span>② [빛 켜기]를 눌러 맞는지 봐요</span><span>③ [A]를 누르고 오른쪽 모습과 견줘요</span></div>
+  <div class="sim" data-sim="ball" data-letters="A" data-phi="-150" data-sun="0" data-sunbtn="1" data-nums="1">
+    <div class="panes">
+      <div class="pane"><div class="ptitle">위에서 본 모습</div><div class="cw"><canvas class="map"></canvas></div></div>
+      <div class="pane"><div class="ptitle rt">눈이 보는 모습</div><div class="cw"><canvas class="view"></canvas></div></div>
+    </div>
+    <div class="ctrls"></div>
+  </div>
+</section>
+
+<!-- 9 ③ 핵심 -->
+<section class="slide" id="s-see" data-title="③ 보이는 쪽과 밝은 쪽이 겹친 곳">
+  <div class="eb">1단계 ③</div>
+  <h2>보이는 쪽과 밝은 쪽이 <mark>겹친 곳</mark>만 밝게 보여요</h2>
+  <div class="stack">
+    <div class="card2" style="flex:.9"><span class="tag">학습지 ③</span><div class="fig" data-fig="f3"></div></div>
+    <div class="card2"><span class="tag">예) 빛이 위쪽에서 올 때, 서 있는 곳에 따라</span><div class="fig" data-fig="ex3"></div></div>
+  </div>
+</section>
+
+<!-- 10 ③ 시뮬레이션 -->
+<section class="slide" id="s-sim3" data-title="③ A부터 H까지 한 바퀴">
+  <div class="eb">1단계 ③ 직접 해 보기</div>
+  <h2>A부터 H까지 한 바퀴 돌아보기</h2>
+  <div class="how"><span>① 눈을 끌어 공 둘레를 천천히 돌아요</span><span>② [A]~[H]를 눌러 멈춰 봐요</span><span>③ 어두운 곳은 <mark>빗금</mark>으로 학습지에 그려요</span></div>
+  <div class="sim" data-sim="ball" data-letters="ABCDEFGH" data-phi="-112" data-sun="1" data-nums="0" data-numbtn="1">
+    <div class="panes">
+      <div class="pane"><div class="ptitle">위에서 본 모습</div><div class="cw"><canvas class="map"></canvas></div></div>
+      <div class="pane"><div class="ptitle rt">눈이 보는 모습</div><div class="cw"><canvas class="view"></canvas></div></div>
+    </div>
+    <div class="ctrls"></div>
+  </div>
+</section>
+
+<!-- 11 2단계 머리 -->
+<section class="slide chap" id="s-chap2" data-title="2단계 적용">
+  <div class="eb">2단계</div>
+  <h1>적용<br>태양 · 지구 · 달</h1>
+  <p class="sub">1단계와 똑같아요. 이름만 바뀌어요!</p>
+  <div class="map3">
+    <div><span>1단계</span>농구공 → <em>달</em></div>
+    <div><span>1단계</span>빛 → <em>햇빛</em></div>
+    <div><span>1단계</span>눈 → <em>지구의 관측자</em></div>
+  </div>
+</section>
+
+<!-- 12 ④ 두 선 -->
+<section class="slide" id="s-q4" data-title="④ 선 두 개로 나누기">
+  <div class="eb">2단계 ④</div>
+  <h2>선 두 개로 나누고, 겹친 곳 색칠</h2>
+  <div class="pair">
+    <div class="card2" style="flex:1.15"><span class="tag">학습지 ④</span><div class="fig" data-fig="f4"></div></div>
+    <div class="keys col"><div><i class="ic"><svg width="44" height="10"><line x1="2" y1="5" x2="42" y2="5" stroke="#0D0D0D" stroke-width="4" stroke-dasharray="8 6"/></svg></i><span><b>명암 경계선</b><br>밝은 쪽 | 어두운 쪽<br>→ 햇빛과 <mark>직각</mark></span></div><div><i class="ic"><svg width="44" height="10"><line x1="2" y1="5" x2="42" y2="5" stroke="#0D0D0D" stroke-width="4"/></svg></i><span><b>관측 범위의 경계</b><br>보이는 쪽 | 안 보이는 쪽<br>→ 지구–달 선과 <mark>직각</mark></span></div><div><i class="ic"><svg width="40" height="32"><rect x="4" y="2" width="32" height="28" rx="6" fill="url(#pen)" stroke="#0D0D0D" stroke-width="2"/></svg></i><span><b>연필 색칠</b><br><mark>밝은 쪽</mark>이면서 <mark>보이는 쪽</mark></span></div></div>
+  </div>
+</section>
+
+<!-- 13 ④ 예 -->
+<section class="slide" id="s-ex4" data-title="④ 예) ④와 ① 사이의 달">
+  <div class="eb">2단계 ④ 예시</div>
+  <h2>예) ④와 ① 사이에 있는 달</h2>
+  <div class="pair">
+    <div class="card2" style="flex:1.15"><span class="tag">예시</span><div class="fig" data-fig="ex4"></div></div>
+    <div class="keys col"><div><i>1</i><span>햇빛과 직각<br>→ <b>점선</b></span></div><div><i>2</i><span>지구 쪽과 직각<br>→ <b>실선</b></span></div><div><i>3</i><span>햇빛 쪽 <mark>+</mark> 지구 쪽<br>→ <b>색칠</b></span></div></div>
+  </div>
+</section>
+
+<!-- 14 ④ 시뮬레이션 -->
+<section class="slide" id="s-sim4" data-title="④ 달을 옮기며 두 선 확인">
+  <div class="eb">2단계 ④ 직접 해 보기</div>
+  <h2>달을 옮기며 두 선 확인하기</h2>
+  <div class="how"><span>① 학습지 ①~④에 먼저 그려요</span><span>② 달을 끌거나 [①]~[④]를 눌러요</span><span>③ 오른쪽 단추로 견줘요</span></div>
+  <div class="sim side" data-sim="orbit" data-mode="lines">
+    <div class="panes">
+      <div class="pane"><div class="ptitle ov">지구의 북극 쪽에서 내려다본 모습</div><div class="cw"><canvas class="map"></canvas></div></div>
+    </div>
+    <div class="ctrls"></div>
+  </div>
+</section>
+
+<!-- 15 ⑤ 핵심 -->
+<section class="slide" id="s-q5" data-title="⑤ 그림을 돌려 달을 위로">
+  <div class="eb">2단계 ⑤</div>
+  <h2>지구에서 본 모습: 그림을 돌려 달을 위로!</h2>
+  <div class="card2" style="flex:1;margin-top:4px"><span class="tag">예) ④와 ① 사이에 있는 달</span><div class="fig" data-fig="ex5"></div></div>
+  <div class="keys"><div><i>1</i><span>④에서 그린 그림<br>(<b>두 선 + 색칠</b>)</span></div><div><i>2</i><span>그림을 돌려<br><mark>지구는 아래, 달은 위</mark></span></div><div><i>3</i><span>지구에서 올려다보면<br><mark>색칠한 쪽</mark>이 밝아요</span></div></div>
+</section>
+
+<!-- 16 ⑤ 시뮬레이션 -->
+<section class="slide" id="s-view" data-title="⑤ 지구에서 달 바라보기">
+  <div class="eb">2단계 ⑤ 직접 해 보기</div>
+  <h2>지구에서 달 바라보기</h2>
+  <div class="how"><span>① 달을 끌거나 [①]~[④]를 눌러요</span><span>② [그림 돌리기]로 달을 위로 올려요</span><span>③ 오른쪽 모습을 보고 학습지에 그리고 ○표 해요</span></div>
+  <div class="sim side" data-sim="orbit" data-mode="view">
+    <div class="panes">
+      <div class="pane" style="flex:1.25"><div class="ptitle">북극 쪽에서 내려다본 모습</div><div class="cw"><canvas class="map"></canvas></div></div>
+      <div class="pane"><div class="ptitle rt">지구에서 본 달</div><div class="cw"><canvas class="view"></canvas></div></div>
+    </div>
+    <div class="ctrls"></div>
+  </div>
+</section>
+
+<!-- 17 3단계 -->
+<section class="slide" id="s-chap3" data-title="3단계 생각 점검">
+  <div class="eb">3단계 생각 점검</div>
+  <h2>O / X가 헷갈리면 여기로 돌아가요</h2>
+  <div class="guide">
+    <div class="g"><span class="n">1번</span><span class="tx">빛은 공의 <mark>절반</mark>만 비춰요 쪽</span><button data-go="s-light">다시 보기 ›</button></div>
+    <div class="g"><span class="n">2번</span><span class="tx">농구공 실험에서 모양이 바뀐 <mark>까닭</mark></span><button data-go="s-see">다시 보기 ›</button></div>
+    <div class="g"><span class="n">3·4번</span><span class="tx">달을 <b>③</b>, <b>①</b> 자리에 놓고 보기</span><button data-go="s-view">시뮬레이션 ›</button></div>
+    <div class="g"><span class="n">5번</span><span class="tx">[공전 ▶]을 누른 채 <b>①→②</b> 보기</span><button data-go="s-view">시뮬레이션 ›</button></div>
+  </div>
+</section>
+
+<!-- 18 점검표 -->
+<section class="slide" id="s-end" data-title="다 채웠나요?">
+  <div class="eb">마무리</div>
+  <h2>다 채웠나요? 눌러서 점검해요</h2>
+  <ul class="check">
+    <li><i></i><span>① A·B·C 칸마다 숫자 <b>4개</b></span></li>
+    <li><i></i><span>② <b>빗금</b> + A 숫자·빗금</span></li>
+    <li><i></i><span>③ 원 <b>8개</b>, 어두운 곳 빗금</span></li>
+    <li><i></i><span>④ ①~④에 <b>점선·실선·색칠</b></span></li>
+    <li><i></i><span>⑤ 그림 <b>4개</b> + ○표 <b>4개</b></span></li>
+    <li><i></i><span>3단계 O / X <b>5개</b></span></li>
+  </ul>
+  <div class="note" style="margin-top:26px">다음 시간 → 이 내용으로 <mark>수행평가</mark>!</div>
+</section>
+
+<div id="bar">
+  <div class="t" id="btitle"></div>
+  <div id="dots"></div>
+  <button id="prev">‹ 이전</button>
+  <div id="cnt"></div>
+  <button id="next" class="pri">다음 ›</button>
+</div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const D=Math.PI/180, INK='#0D0D0D', FONT='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+let SCALE=1;
+
+/* ---------- 그림(SVG) ---------- */
+const f=n=>Math.round(n*10)/10;
+const Pt=(cx,cy,r,deg)=>[f(cx+r*Math.cos(deg*D)),f(cy-r*Math.sin(deg*D))];
+const txt=(x,y,s,size=22,w=700,extra='')=>`<text x="${f(x)}" y="${f(y)}" font-size="${size}" font-weight="${w}" text-anchor="middle" dominant-baseline="central"${/fill=/.test(extra)?'':` fill="${INK}"`} ${extra}>${s}</text>`;
+const halo='stroke="#FFFFFF" stroke-width="5" paint-order="stroke"';
+const SECTOR=n=>67.5-45*(n-1);
+function topView(cx,cy,r,o={}){
+  let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFFFFF"/>`;
+  if(o.dark!=null){const a=o.dark,p1=Pt(cx,cy,r,a+90),p2=Pt(cx,cy,r,a+270);
+    s+=`<path d="M${p1} A${r} ${r} 0 0 0 ${p2}Z" fill="url(#hatch)"/>`;}
+  if(o.lines!==false){
+    s+=`<g stroke="${INK}" stroke-width="2"><line x1="${cx-r}" y1="${cy}" x2="${cx+r}" y2="${cy}"/><line x1="${cx}" y1="${cy-r}" x2="${cx}" y2="${cy+r}"/>`;
+    s+=`<line x1="${Pt(cx,cy,r,45)[0]}" y1="${Pt(cx,cy,r,45)[1]}" x2="${Pt(cx,cy,r,225)[0]}" y2="${Pt(cx,cy,r,225)[1]}" stroke-dasharray="5 5"/><line x1="${Pt(cx,cy,r,135)[0]}" y1="${Pt(cx,cy,r,135)[1]}" x2="${Pt(cx,cy,r,315)[0]}" y2="${Pt(cx,cy,r,315)[1]}" stroke-dasharray="5 5"/></g>`;}
+  if(o.half!=null){const p1=Pt(cx,cy,r,o.half+90),p2=Pt(cx,cy,r,o.half-90);
+    s+=`<path d="M${p1} A${r} ${r} 0 0 1 ${p2}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;}
+  if(o.nums){for(let n=1;n<=8;n++){const p=Pt(cx,cy,r*.64,SECTOR(n));s+=txt(p[0],p[1],n,r*.26,700,halo);}}
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+  return s;
+}
+function arrowIn(cx,cy,r,deg,label,len=42,gap=8,fs=24){
+  const a=Pt(cx,cy,r+gap+len,deg),b=Pt(cx,cy,r+gap,deg),t=Pt(cx,cy,r+gap+len+17,deg);
+  return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${INK}" stroke-width="2.5" marker-end="url(#ah)"/>`+txt(t[0],t[1],label,fs,700);
+}
+function sideView(cx,cy,r,nums){
+  let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/><line x1="${cx}" y1="${cy-r}" x2="${cx}" y2="${cy+r}" stroke="${INK}" stroke-width="2"/><ellipse cx="${cx}" cy="${cy}" rx="${f(r*.707)}" ry="${r}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+  if(nums){const xs=[-.855,-.354,.354,.855],sz=[.85,1,1,.85];nums.forEach((n,i)=>{s+=`<text x="${f(cx+xs[i]*r)}" y="${cy}" font-size="${f(r*.34*sz[i])}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${INK}" transform="translate(${f(cx+xs[i]*r)} ${cy}) scale(${i%3?1:.6} 1) translate(${f(-(cx+xs[i]*r))} ${-cy})">${n}</text>`;});}
+  return s;
+}
+function lightArrows(x,cy,len,gap,dir='right',label='빛의 방향'){
+  let s='';
+  if(dir==='right'){for(const dy of[-gap,0,gap])s+=`<line x1="${x}" y1="${cy+dy}" x2="${x+len}" y2="${cy+dy}" stroke="${INK}" stroke-width="2.5" marker-end="url(#ah)"/>`;s+=txt(x+len/2,cy-gap-34,label,24,700,'fill="#5D5D5D"');}
+  else{for(const dx of[-gap,0,gap])s+=`<line x1="${x+dx}" y1="${cy}" x2="${x+dx}" y2="${cy+len}" stroke="${INK}" stroke-width="2.5" marker-end="url(#ah)"/>`;s+=txt(x-gap-34,cy+len/2,label,22,700);}
+  return s;
+}
+function phase(cx,cy,r,a,side){ // a: 0 = 다 밝음, 180 = 다 어두움. side: 밝은 쪽 'R'|'L'
+  let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFFFFF"/>`;
+  if(a>=179.5)s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#hatch)"/>`;
+  else if(a>.5){const k=f(Math.abs(Math.cos(a*D))*r),T=`${cx} ${cy-r}`,B=`${cx} ${cy+r}`,ds=side==='R'?'L':'R',via=a<90?ds:side;
+    s+=`<path d="M${T} A${r} ${r} 0 0 ${ds==='L'?0:1} ${B} A${k} ${r} 0 0 ${via==='L'?1:0} ${T}Z" fill="url(#hatch)"/>`;}
+  return s+`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+}
+const eye=(x,y,s=1)=>`<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><path d="M-20 0Q0-15 20 0Q0 15-20 0Z" fill="#FFFFFF" stroke="${INK}" stroke-width="2.6"/><circle r="6.5" fill="${INK}"/></g>`;
+const dash=(x1,y1,x2,y2,w=2.5)=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${INK}" stroke-width="${w}" stroke-dasharray="7 6" marker-end="url(#ah)"/>`;
+const svg=(vb,inner)=>`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+
+function sun(cx,cy,r){let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>`;
+  for(let k=0;k<8;k++){const a=Pt(cx,cy,r+8,k*45),b=Pt(cx,cy,r+22,k*45);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`;}
+  return s;}
+function orbitArrows(cx,cy,R){let s='';for(const a of[45,135,225,315]){const p=Pt(cx,cy,R,a),t=[-Math.sin(a*D),-Math.cos(a*D)],n=[t[1],-t[0]];
+  s+=`<path d="M${f(p[0]+t[0]*9)} ${f(p[1]+t[1]*9)}L${f(p[0]-t[0]*7+n[0]*7)} ${f(p[1]-t[1]*7+n[1]*7)}L${f(p[0]-t[0]*7-n[0]*7)} ${f(p[1]-t[1]*7-n[1]*7)}Z" fill="${INK}"/>`;}return s;}
+const dotN=(x,y,n,r=15)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${INK}"/>`+txt(x,y+1,n,r*1.2,900,'fill="#FFFFFF"');
+
+const FIG={
+  cover:()=>{const ph=[[135,'R'],[90,'R'],[0,'R'],[90,'L'],[135,'L']];let s='';ph.forEach((p,i)=>s+=phase(130+i*170,70,58,p[0],p[1]));return svg('0 0 940 140',s);},
+  'conv-top':()=>svg('0 0 240 200',`<circle cx="120" cy="140" r="48" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/><ellipse cx="120" cy="140" rx="48" ry="12" fill="none" stroke="${INK}" stroke-width="1.6" stroke-dasharray="5 5"/>`+eye(120,30)+`<line x1="120" y1="48" x2="120" y2="82" stroke="${INK}" stroke-width="2.5" marker-end="url(#ah)"/>`),
+  'conv-side':()=>svg('0 0 240 200',`<circle cx="150" cy="110" r="48" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/><ellipse cx="150" cy="110" rx="48" ry="12" fill="none" stroke="${INK}" stroke-width="1.6" stroke-dasharray="5 5"/>`+eye(40,110)+`<line x1="62" y1="110" x2="94" y2="110" stroke="${INK}" stroke-width="2.5" marker-end="url(#ah)"/>`),
+  'conv-hatch':()=>svg('0 0 240 200',`<rect x="22" y="40" width="88" height="88" rx="14" fill="url(#hatch)" stroke="${INK}" stroke-width="3"/><rect x="130" y="40" width="88" height="88" rx="14" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>`+txt(66,160,'어두움',24)+txt(174,160,'밝음',24)),
+  f1:()=>{let s=txt(150,30,'위에서 본 모습',26,700)+topView(150,200,92,{nums:true})+arrowIn(150,200,92,-90,'A',40,8,28)+arrowIn(150,200,92,-45,'B',40,8,28)+arrowIn(150,200,92,45,'C',40,8,28);
+    ['A','B','C'].forEach((l,i)=>{const x=400+i*148;s+=txt(x,118,l+' 방향',26,700)+sideView(x,200,64);});return svg('0 0 790 386',s);},
+  f2:()=>{let s=lightArrows(14,200,110,52)+txt(330,30,'위에서 본 모습',26,700)+topView(330,190,92,{nums:true})+arrowIn(330,190,92,-90,'A',36,8,28);
+    s+=txt(610,30,'A 방향에서 본 모습',26,700)+sideView(610,190,100);return svg('0 0 740 372',s);},
+  f3:()=>{let s=lightArrows(10,135,96,40)+txt(390,22,'위에서 본 모습',24,700)+topView(250,135,64);
+    const L={A:-90,B:-45,C:0,D:45,E:90,F:135,G:180,H:225};for(const k in L)s+=arrowIn(250,135,64,L[k],k,30,6,26);
+    'ABCDEFGH'.split('').forEach((l,i)=>{const x=530+i*84;s+=txt(x,76,l,26,700)+`<circle cx="${x}" cy="135" r="36" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>`;});
+    return svg('0 0 1170 276',s);},
+  ex1:()=>{let s=topView(170,120,74,{nums:true,half:180})+eye(34,120)+`<line x1="56" y1="120" x2="88" y2="120" stroke="${INK}" stroke-width="2.5" marker-end="url(#ah)"/>`;
+    s+=`<text x="300" y="120" font-size="44" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${INK}">→</text>`+sideView(430,120,84,[8,7,6,5]);
+    s+=txt(170,226,'굵은 선 = 보이는 절반',22,700,'fill="#5D5D5D"');return svg('0 0 540 244',s);},
+  ex2:()=>svg('0 0 520 240',lightArrows(250,10,40,46,'down','빛')+topView(250,150,78,{dark:90,lines:false})+txt(400,104,'밝음',24,700)+txt(400,196,'어두움',24,700)),
+  ex3:()=>{let s='';const sc=[['빛을 등지고 보면',0,'T','다 밝아요',0,'R'],['빛을 마주 보면',1,'B','다 어두워요',180,'R'],['빛과 옆으로 서면',2,'R','반만 밝아요',90,'R']];
+    sc.forEach(([cap,i,pos,res,a,side])=>{const x0=i*360,bx=x0+110,by=150,r=40;
+      s+=lightArrows(bx,12,36,26,'down','빛');
+      s+=topView(bx,by,r,{dark:90,lines:false});
+      if(pos==='T')s+=eye(bx,by-r-24,.8)+`<line x1="${bx}" y1="${by-r-12}" x2="${bx}" y2="${by-r-4}" stroke="${INK}" stroke-width="2"/>`;
+      if(pos==='B')s+=eye(bx,by+r+24,.8);
+      if(pos==='R')s+=eye(bx+r+26,by,.8);
+      s+=`<text x="${x0+226}" y="${by}" font-size="34" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${INK}">→</text>`+phase(x0+296,by,44,a,side);
+      s+=txt(x0+110,262,cap,21,700)+txt(x0+296,262,res,21,700);});
+    return svg('0 0 1080 280',s);},
+  f4:()=>{const cx=290,cy=245,R=160,m=40;let s=`<text x="8" y="22" font-size="19" font-weight="500" fill="#5D5D5D">※ 지구의 북극 쪽에서 내려다본 모습</text>`;
+    s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="7 7"/>`+orbitArrows(cx,cy,R);
+    s+=`<circle cx="${cx}" cy="${cy}" r="42" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>`+txt(cx,cy,'지구',24,700);
+    const pos={1:180,2:270,3:0,4:90};for(const k in pos){const p=Pt(cx,cy,R,pos[k]);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${m}" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>`+dotN(p[0]-m-12,p[1]-m+6,k);}
+    s+=txt(cx+m+30,cy-R-6,'달',22,700);
+    s+=sun(640,245,32)+txt(640,312,'태양',22,700)+dash(620,150,560,150)+dash(620,340,560,340);
+    return svg('0 0 700 470',s);},
+  ex4:()=>{const mx=200,my=170,r=92,ex=mx+175,ey=my+175;let s='';
+    s+=`<path d="M${mx} ${my}L${f(mx+r*Math.cos(-45*D))} ${f(my+r*Math.sin(-45*D))}A${r} ${r} 0 0 1 ${mx} ${my+r}Z" fill="url(#pen)"/>`;
+    s+=`<circle cx="${mx}" cy="${my}" r="${r}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+    s+=`<line x1="${mx}" y1="${my-r-26}" x2="${mx}" y2="${my+r+26}" stroke="${INK}" stroke-width="3.5" stroke-dasharray="10 8"/>`;
+    s+=`<line x1="${f(mx-84)}" y1="${f(my+84)}" x2="${f(mx+84)}" y2="${f(my-84)}" stroke="${INK}" stroke-width="3.5"/>`;
+    s+=`<circle cx="${ex}" cy="${ey}" r="40" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>`+txt(ex,ey,'지구',22,700);
+    s+=`<line x1="${f(ex-30)}" y1="${f(ey-30)}" x2="${f(mx+70)}" y2="${f(my+70)}" stroke="#8A8A8A" stroke-width="2" stroke-dasharray="3 6"/>`;
+    s+=dash(560,90,488,90)+dash(560,250,488,250)+txt(524,58,'햇빛',22,700);
+    s+=txt(mx,my-r-44,'명암 경계선',20,700)+txt(mx+178,my-84,'관측 범위의 경계',20,700);
+    return svg('0 0 580 420',s);},
+  ex5:()=>{
+    const scene=(cx,cy,rot,lab,eyeOn)=>{const r=46,dE=150,c=Math.cos(rot*D),n=Math.sin(rot*D),P=(x,y)=>[f(cx+x*c-y*n),f(cy+x*n+y*c)],Q=p=>p[0]+' '+p[1],A=d=>Q(P(r*Math.cos(d*D),r*Math.sin(d*D)));
+      const L=(a,b,w,da)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${INK}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`;
+      let s=`<path d="M${Q(P(0,0))}L${A(-45)}A${r} ${r} 0 0 1 ${A(90)}Z" fill="url(#pen)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+      s+=L(P(0,-r-14),P(0,r+14),3,'8 7')+L(P(-44,44),P(44,-44),3);
+      const E=P(dE*.707,dE*.707);
+      s+=`<line x1="${P(46,46)[0]}" y1="${P(46,46)[1]}" x2="${P(78,78)[0]}" y2="${P(78,78)[1]}" stroke="#8A8A8A" stroke-width="2" stroke-dasharray="3 6"/>`;
+      s+=`<circle cx="${E[0]}" cy="${E[1]}" r="30" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>`+txt(E[0],E[1],'지구',19,700);
+      if(eyeOn){const e=P(78,78);s+=eye(e[0],e[1],.7);}
+      for(const y of[-62,28]){const a=P(176,y),b=P(118,y);s+=dash(a[0],a[1],b[0],b[1]);}
+      const t=P(lab[0],lab[1]);s+=txt(t[0],t[1],'햇빛',20,700);
+      return s;};
+    const title=(x,k,str)=>dotN(x-str.length*11-24,22,k,14)+txt(x,22,str,22,700);
+    let s=title(170,1,'학습지 그림')+scene(130,126,0,[150,-92],false);
+    s+=`<path d="M372 150A44 44 0 0 1 444 150" fill="none" stroke="${INK}" stroke-width="3" marker-end="url(#ah)"/>`+txt(408,186,'돌려요',20,700);
+    s+=title(600,2,'지구를 아래로')+scene(590,104,45,[205,-20],true);
+    s+=`<text x="812" y="130" font-size="40" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${INK}">→</text>`;
+    s+=title(958,3,'지구에서 본 달')+phase(958,130,66,45,'R')+txt(958,226,'오른쪽이 밝아요',22,700)+txt(958,256,'빗금 = 어두운 곳',19,500,'fill="#5D5D5D"');
+    return svg('0 0 1080 290',s);},
+};
+document.querySelectorAll('.fig[data-fig]').forEach(el=>{const fn=FIG[el.dataset.fig];if(fn)el.innerHTML=fn();});
+
+/* ---------- 3D 계산(그림만 2D로) ---------- */
+const V={dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],len:a=>Math.hypot(a[0],a[1],a[2])};
+function cam(az,el){const ce=Math.cos(el),d=[ce*Math.cos(az),ce*Math.sin(az),Math.sin(el)],r=[-Math.sin(az),Math.cos(az),0];return{d,r,u:V.cross(r,V.mul(d,-1)),el};}
+const norm=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI;};
+
+function hatch(ctx,cx,cy,R,sp){ctx.beginPath();for(let x=-2*R;x<=2*R;x+=sp){ctx.moveTo(cx+x-R*1.2,cy+R*1.2);ctx.lineTo(cx+x+R*1.2,cy-R*1.2);}ctx.lineWidth=1.8;ctx.strokeStyle=INK;ctx.stroke();}
+function renderBall(ctx,cx,cy,R,c,o){
+  const P=p=>[cx+R*V.dot(p,c.r),cy-R*V.dot(p,c.u)];
+  ctx.save();
+  ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fillStyle='#FFFFFF';ctx.fill();
+  if(o.sun){
+    const v=c.d,s=o.sun,vs=V.dot(v,s),vp=V.add(v,V.mul(s,-vs)),L=V.len(vp);let draw=true;
+    ctx.beginPath();
+    if(L<1e-3){if(vs>0)draw=false;else ctx.arc(cx,cy,R,0,7);}
+    else{const e1=V.mul(vp,1/L),e2=V.cross(s,e1);let w=V.cross(v,e2);if(V.dot(w,s)>0)w=V.mul(w,-1);
+      for(let i=0;i<=72;i++){const t=Math.PI/2-Math.PI*i/72,q=P(V.add(V.mul(e1,Math.cos(t)),V.mul(e2,Math.sin(t))));i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}
+      for(let i=0;i<=72;i++){const t=Math.PI-Math.PI*i/72,q=P(V.add(V.mul(e2,Math.cos(t)),V.mul(w,Math.sin(t))));ctx.lineTo(q[0],q[1]);}
+      ctx.closePath();}
+    if(draw){ctx.save();ctx.clip();hatch(ctx,cx,cy,R,Math.max(9,R*.085));ctx.restore();}
+  }
+  ctx.strokeStyle=INK;ctx.lineCap='round';
+  if(o.mer){
+    ctx.lineWidth=Math.max(1.6,R*.014);
+    for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.setLineDash(o.topDash&&k%2&&c.el>1.2?[6,6]:[]);ctx.beginPath();let pen=false;
+      for(let i=0;i<=60;i++){const lat=-Math.PI/2+Math.PI*i/60,p=[Math.cos(lat)*Math.cos(a),Math.cos(lat)*Math.sin(a),Math.sin(lat)];
+        if(V.dot(p,c.d)>=-1e-3){const q=P(p);pen?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);pen=true;}else pen=false;}
+      ctx.stroke();}
+    if(c.el>.05&&c.el<1.5){ctx.setLineDash([5,6]);ctx.beginPath();let pen=false;for(let i=0;i<=96;i++){const a=i/96*2*Math.PI,p=[Math.cos(a),Math.sin(a),0];if(V.dot(p,c.d)>=0){const q=P(p);pen?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);pen=true;}else pen=false;}ctx.stroke();}
+    ctx.setLineDash([]);
+  }
+  if(o.nums){
+    const lat=c.el>Math.PI/4?50*D:0;ctx.font=`700 ${Math.round(R*.25)}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';
+    for(let n=1;n<=8;n++){const a=SECTOR(n)*D,p=[Math.cos(lat)*Math.cos(a),Math.cos(lat)*Math.sin(a),Math.sin(lat)],dep=V.dot(p,c.d);if(dep<.15)continue;
+      const q=P(p),nx=V.dot(p,c.r),ny=-V.dot(p,c.u),th=Math.atan2(ny,nx);
+      ctx.save();ctx.translate(q[0],q[1]);if(Math.hypot(nx,ny)>1e-3){ctx.rotate(th);ctx.scale(dep,1);ctx.rotate(-th);}
+      ctx.lineWidth=6;ctx.strokeStyle='#FFFFFF';ctx.lineJoin='round';ctx.strokeText(n,0,1);ctx.fillStyle=INK;ctx.fillText(n,0,1);ctx.restore();}
+  }
+  ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.lineWidth=Math.max(2.5,R*.022);ctx.strokeStyle=INK;ctx.stroke();
+  ctx.restore();
+}
+function drawEye(ctx,x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s/20,s/20);ctx.beginPath();ctx.moveTo(-20,0);ctx.quadraticCurveTo(0,-15,20,0);ctx.quadraticCurveTo(0,15,-20,0);ctx.closePath();ctx.fillStyle='#FFFFFF';ctx.fill();ctx.lineWidth=2.8;ctx.strokeStyle=INK;ctx.stroke();ctx.beginPath();ctx.arc(0,0,6.5,0,7);ctx.fillStyle=INK;ctx.fill();ctx.restore();}
+function arrowHead(ctx,x,y,dx,dy,s){const n=[-dy,dx];ctx.beginPath();ctx.moveTo(x+dx*s,y+dy*s);ctx.lineTo(x-dx*s*.6+n[0]*s*.75,y-dy*s*.6+n[1]*s*.75);ctx.lineTo(x-dx*s*.6-n[0]*s*.75,y-dy*s*.6-n[1]*s*.75);ctx.closePath();ctx.fillStyle=INK;ctx.fill();}
+function arrowLine(ctx,x1,y1,x2,y2,dashA,lw=2.5){const L=Math.hypot(x2-x1,y2-y1),dx=(x2-x1)/L,dy=(y2-y1)/L;ctx.save();ctx.setLineDash(dashA||[]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-dx*8,y2-dy*8);ctx.lineWidth=lw;ctx.strokeStyle=INK;ctx.stroke();ctx.restore();arrowHead(ctx,x2-dx*4,y2-dy*4,dx,dy,9);}
+function label(ctx,x,y,s,size,color=INK,w=700){ctx.font=`${w} ${size}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(s,x,y);}
+function prep(cv){const W=cv.clientWidth,H=cv.clientHeight,k=(window.devicePixelRatio||1)*Math.max(SCALE,.5),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}const ctx=cv.getContext('2d');ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,W,H);return{ctx,W,H};}
+function pt(cv,e){const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*cv.clientWidth/b.width,(e.clientY-b.top)*cv.clientHeight/b.height];}
+function btn(parent,text,fn,cls=''){const b=document.createElement('button');b.textContent=text;if(cls)b.className=cls;b.addEventListener('click',e=>{fn(b);b.blur();});parent.appendChild(b);return b;}
+function lineBtn(b,dashA){b.innerHTML=`<svg width="34" height="10" style="vertical-align:middle;margin-right:8px"><line x1="1" y1="5" x2="33" y2="5" stroke="currentColor" stroke-width="3.5" ${dashA?`stroke-dasharray="${dashA}"`:''}/></svg>`+b.textContent;return b;}
+function sep(parent){const s=document.createElement('span');s.className='sep';parent.appendChild(s);}
+function toast(box,msg){let t=box.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';box.appendChild(t);}t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1600);}
+
+/* ---------- 시뮬레이션 1: 농구공 ---------- */
+const LA={A:-90,B:-45,C:0,D:45,E:90,F:135,G:180,H:-135};
+const SUN_L=[-1,0,0]; // 빛이 왼쪽에서 온다 → 해는 왼쪽(서쪽)
+function BallSim(box){
+  const c=box.dataset,letters=(c.letters||'ABC').split(''),st={phi:(+c.phi||-120)*D,el:0,sun:c.sun==='1',nums:c.nums!=='0',half:false,snap:null};
+  const map=box.querySelector('canvas.map'),view=box.querySelector('canvas.view'),rt=box.querySelector('.rt'),ctr=box.querySelector('.ctrls');
+  const self={dirty:true};let geo={cx:0,cy:0,R:1};
+  const AN=Object.assign({},LA);(c.angles||'').split(',').filter(Boolean).forEach(x=>{const[k,v]=x.split(':');AN[k]=+v;}); // ①은 C가 오른쪽 위
+  const lb={};letters.forEach(l=>lb[l]=btn(ctr,l,()=>{st.phi=AN[l]*D;st.el=0;upd();toast(box,l+' 방향에서 본 모습');}));
+  sep(ctr);
+  if(c.sunbtn==='1'){const b=btn(ctr,'빛 켜기',b=>{b.classList.remove('blink');st.sun=!st.sun;b.textContent=st.sun?'빛 끄기':'빛 켜기';b.classList.toggle('on',st.sun);upd();},'blink');}
+  if(c.numbtn==='1'){btn(ctr,'숫자 보기',b=>{st.nums=!st.nums;b.classList.toggle('on',st.nums);upd();});}
+  if(c.halfbtn==='1'){btn(ctr,'보이는 절반 표시',b=>{st.half=!st.half;b.classList.toggle('on',st.half);upd();});}
+  function snapNow(tol){st.snap=null;for(const l of letters){if(Math.abs(norm(st.phi-AN[l]*D))<tol){st.phi=AN[l]*D;st.snap=l;}}}
+  function upd(){snapNow(.5*D);for(const l of letters)lb[l].classList.toggle('on',st.snap===l&&st.el<.02);self.dirty=true;}
+  // 위에서 본 판: 눈 끌기
+  let dragM=false;
+  const setFrom=e=>{const[x,y]=pt(map,e);st.phi=Math.atan2(-(y-geo.cy),x-geo.cx);st.el=0;snapNow(7*D);upd();};
+  map.addEventListener('pointerdown',e=>{dragM=true;map.setPointerCapture(e.pointerId);setFrom(e);});
+  map.addEventListener('pointermove',e=>{if(dragM)setFrom(e);});
+  const endM=()=>{dragM=false;};map.addEventListener('pointerup',endM);map.addEventListener('pointercancel',endM);
+  // 옆에서 본 공: 끌어서 돌리기·기울이기
+  let last=null;
+  view.addEventListener('pointerdown',e=>{last=pt(view,e);view.setPointerCapture(e.pointerId);});
+  view.addEventListener('pointermove',e=>{if(!last)return;const p=pt(view,e);st.phi=norm(st.phi-(p[0]-last[0])*.011);last=p;upd();});
+  const endV=()=>{if(last&&st.el<.02){st.el=0;snapNow(4*D);upd();}last=null;};view.addEventListener('pointerup',endV);view.addEventListener('pointercancel',endV);
+  self.draw=()=>{
+    {const{ctx,W,H}=prep(map);const R=Math.min(W*.2,H*.235),cx=W/2+(st.sun?R*.42:0),cy=H/2+4;geo={cx,cy,R};
+      if(st.sun){for(const dy of[-.8,0,.8])arrowLine(ctx,cx-R*2.95,cy+dy*R,cx-R*2.25,cy+dy*R);label(ctx,cx-R*2.6,cy-R*1.3,'빛의 방향',Math.max(19,R*.2),'#5D5D5D',700);}
+      renderBall(ctx,cx,cy,R,cam(-Math.PI/2,Math.PI/2),{sun:st.sun?SUN_L:null,mer:true,topDash:true,nums:st.nums});
+      if(st.half){ctx.beginPath();ctx.arc(cx,cy,R,-st.phi-Math.PI/2,-st.phi+Math.PI/2);ctx.lineWidth=Math.max(6,R*.08);ctx.lineCap='round';ctx.strokeStyle=INK;ctx.stroke();}
+      for(const l of letters){const a=AN[l]*D,co=Math.cos(a),si=-Math.sin(a),on=st.snap===l;
+        arrowLine(ctx,cx+co*R*1.78,cy+si*R*1.78,cx+co*R*1.5,cy+si*R*1.5,null,on?3:2);
+        label(ctx,cx+co*R*1.93,cy+si*R*1.93,l,Math.max(20,R*.22),on?INK:'#5D5D5D',900);}
+      const ex=cx+Math.cos(st.phi)*R*1.28,ey=cy-Math.sin(st.phi)*R*1.28;
+      ctx.save();ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(cx+Math.cos(st.phi)*R*1.04,cy-Math.sin(st.phi)*R*1.04);ctx.lineWidth=2;ctx.strokeStyle=INK;ctx.stroke();ctx.restore();
+      drawEye(ctx,ex,ey,Math.max(14,R*.19));label(ctx,ex,ey+Math.max(14,R*.19)+14,'눈',Math.max(18,R*.18),INK,700);}
+    {const{ctx,W,H}=prep(view);const R=Math.min(W,H)*.4;
+      renderBall(ctx,W/2,H/2,R,cam(st.phi,st.el),{sun:st.sun?SUN_L:null,mer:true,nums:st.nums});}
+    rt.textContent=st.el>.02?'비스듬히 본 모습':(st.snap?st.snap+' 방향에서 본 모습':'눈이 보는 모습');
+    self.dirty=false;
+  };
+  upd();return self;
+}
+
+/* ---------- 시뮬레이션 2: 태양-지구-달 ---------- */
+const POS={'①':180,'②':270,'③':0,'④':90};
+const penCv=document.createElement('canvas');penCv.width=penCv.height=6;{const g=penCv.getContext('2d');g.strokeStyle=INK;g.lineWidth=1;g.beginPath();g.moveTo(0,6);g.lineTo(6,0);g.moveTo(-1,1);g.lineTo(1,-1);g.moveTo(5,7);g.lineTo(7,5);g.stroke();}
+function OrbitSim(box){
+  const mode=box.dataset.mode,st={m:135*D,rot:0,rotOn:false,term:false,vis:false,fill:false,hold:false,snap:null};
+  const map=box.querySelector('canvas.map'),view=box.querySelector('canvas.view'),rt=box.querySelector('.rt'),ctr=box.querySelector('.ctrls');
+  const self={dirty:true};let geo={cx:0,cy:0,Ro:1};
+  const pb={};for(const k in POS)pb[k]=btn(ctr,k,()=>{st.m=POS[k]*D;upd();toast(box,k+' 위치');},'pos');
+  const hb=btn(ctr,'공전 ▶',()=>{});hb.title='누르고 있는 동안 달이 돌아요';
+  const hon=e=>{e.preventDefault();st.hold=true;hb.classList.add('on');try{hb.setPointerCapture(e.pointerId);}catch(_){}};
+  const hoff=()=>{st.hold=false;hb.classList.remove('on');upd();};
+  hb.addEventListener('pointerdown',hon);hb.addEventListener('pointerup',hoff);hb.addEventListener('pointercancel',hoff);hb.addEventListener('lostpointercapture',hoff);
+  sep(ctr);
+  if(mode==='lines'){
+    lineBtn(btn(ctr,'명암 경계선',b=>{st.term=!st.term;b.classList.toggle('on',st.term);upd();}),'9 7');
+    lineBtn(btn(ctr,'관측 범위의 경계',b=>{st.vis=!st.vis;b.classList.toggle('on',st.vis);upd();}),'');
+    btn(ctr,'밝게 보이는 부분',b=>{st.fill=!st.fill;b.classList.toggle('on',st.fill);upd();});
+  }else{
+    btn(ctr,'그림 돌리기',b=>{b.classList.remove('blink');st.rotOn=!st.rotOn;b.classList.toggle('on',st.rotOn);upd();},'blink');
+    btn(ctr,'두 선 + 색칠',b=>{const on=!st.fill;st.term=st.vis=st.fill=on;b.classList.toggle('on',on);upd();});
+  }
+  function upd(){st.snap=null;for(const k in POS)if(Math.abs(norm(st.m-POS[k]*D))<.5*D)st.snap=k;for(const k in POS)pb[k].classList.toggle('on',st.snap===k);self.dirty=true;}
+  let drag=false;
+  const setFrom=e=>{const[x,y]=pt(map,e);let a=Math.atan2(-(y-geo.cy),x-geo.cx)-st.rot;st.m=norm(a);for(const k in POS)if(Math.abs(norm(st.m-POS[k]*D))<6*D)st.m=POS[k]*D;upd();};
+  map.addEventListener('pointerdown',e=>{drag=true;map.setPointerCapture(e.pointerId);setFrom(e);});
+  map.addEventListener('pointermove',e=>{if(drag)setFrom(e);});
+  const end=()=>{drag=false;};map.addEventListener('pointerup',end);map.addEventListener('pointercancel',end);
+  self.tick=dt=>{let moved=false;
+    if(st.hold){st.m=norm(st.m+dt*.75);upd();moved=true;}
+    const target=st.rotOn?norm(Math.PI/2-st.m):0,dr=norm(target-st.rot);
+    if(Math.abs(dr)>.001){st.rot=norm(st.rot+dr*Math.min(1,dt*(drag||st.hold?14:5)));moved=true;}else if(st.rot!==target){st.rot=target;moved=true;}
+    if(moved)self.dirty=true;};
+  self.draw=()=>{
+    const{ctx,W,H}=prep(map);const Ro=Math.min((W-60)/3.35,(H/2-38)/1.33),Rm=Ro*.33,Re=Ro*.25,dW=Ro*2.3,cx=Math.max(Ro*1.33+40,W/2-(dW-Ro*1.16-12)/2),cy=H/2;geo={cx,cy,Ro};
+    const cr=Math.cos(st.rot),sr=Math.sin(st.rot);
+    const S=(x,y)=>[x*cr-y*sr,-(x*sr+y*cr)];           // 세계 벡터 → 화면 벡터
+    const T=(x,y)=>{const v=S(x,y);return[cx+v[0],cy+v[1]];};
+    // 궤도
+    ctx.save();ctx.setLineDash([7,7]);ctx.beginPath();ctx.arc(cx,cy,Ro,0,7);ctx.lineWidth=2;ctx.strokeStyle=INK;ctx.stroke();ctx.restore();
+    for(const a of[45,135,225,315]){const p=T(Ro*Math.cos(a*D),Ro*Math.sin(a*D)),t=S(-Math.sin(a*D),Math.cos(a*D));arrowHead(ctx,p[0],p[1],t[0],t[1],8);}
+    // 해와 햇빛
+    const sd=S(1,0),pp=[-sd[1],sd[0]],lim=(v,half)=>Math.abs(v)>1e-6?(half-44)/Math.abs(v):1e9;
+    const dS=Math.min(dW,lim(sd[0],sd[0]>0?W-cx:cx),lim(sd[1],sd[1]>0?H-cy:cy));
+    const sx=cx+sd[0]*dS,sy=cy+sd[1]*dS,rs=Ro*.17,showSun=dS>=Ro*1.6;
+    if(showSun){ctx.beginPath();ctx.arc(sx,sy,rs,0,7);ctx.fillStyle='#FFFFFF';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=INK;ctx.stroke();
+      ctx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.moveTo(sx+Math.cos(a)*(rs+6),sy+Math.sin(a)*(rs+6));ctx.lineTo(sx+Math.cos(a)*(rs+16),sy+Math.sin(a)*(rs+16));}ctx.lineCap='round';ctx.stroke();
+      label(ctx,sx,sy+rs+30,'태양',Math.max(15,Ro*.14));}
+    for(const o of[-1.15,1.15]){const bx=cx+sd[0]*(dS-Ro*.05)+pp[0]*Ro*o,by=cy+sd[1]*(dS-Ro*.05)+pp[1]*Ro*o;arrowLine(ctx,bx,by,bx-sd[0]*Ro*.36,by-sd[1]*Ro*.36,[6,5]);
+      if(!showSun&&o>0)label(ctx,bx-sd[0]*Ro*.18+pp[0]*30,by-sd[1]*Ro*.18+pp[1]*30,'햇빛',Math.max(15,Ro*.14));}
+    // 자리 표시 ①~④
+    for(const k in POS){const a=POS[k]*D,p=T((Ro+Rm+20)*Math.cos(a),(Ro+Rm+20)*Math.sin(a));ctx.beginPath();ctx.arc(p[0],p[1],14,0,7);ctx.fillStyle=st.snap===k?INK:'#FFFFFF';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=INK;ctx.stroke();label(ctx,p[0],p[1]+1,k,18,st.snap===k?'#FFFFFF':INK,900);}
+    // 지구
+    const M=[Ro*Math.cos(st.m),Ro*Math.sin(st.m)],ms=T(M[0],M[1]),ud=S(Math.cos(st.m),Math.sin(st.m));
+    ctx.save();ctx.setLineDash([3,6]);ctx.beginPath();ctx.moveTo(cx+ud[0]*(Re+22),cy+ud[1]*(Re+22));ctx.lineTo(ms[0]-ud[0]*(Rm+4),ms[1]-ud[1]*(Rm+4));ctx.lineWidth=2;ctx.strokeStyle='#8A8A8A';ctx.stroke();ctx.restore();
+    ctx.beginPath();ctx.arc(cx,cy,Re,0,7);ctx.fillStyle='#FFFFFF';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=INK;ctx.stroke();
+    label(ctx,cx-ud[0]*Re*.18,cy-ud[1]*Re*.18,'지구',Math.max(15,Re*.5));
+    drawEye(ctx,cx+ud[0]*(Re+11),cy+ud[1]*(Re+11),9);
+    // 달
+    ctx.beginPath();ctx.arc(ms[0],ms[1],Rm,0,7);ctx.fillStyle='#FFFFFF';ctx.fill();
+    const toE=S(-Math.cos(st.m),-Math.sin(st.m));
+    const half=(n)=>{const p=[-n[1],n[0]],L=Rm*3;ctx.beginPath();ctx.moveTo(ms[0]+p[0]*L,ms[1]+p[1]*L);ctx.lineTo(ms[0]+p[0]*L+n[0]*L,ms[1]+p[1]*L+n[1]*L);ctx.lineTo(ms[0]-p[0]*L+n[0]*L,ms[1]-p[1]*L+n[1]*L);ctx.lineTo(ms[0]-p[0]*L,ms[1]-p[1]*L);ctx.closePath();ctx.clip();};
+    if(st.fill){ctx.save();ctx.beginPath();ctx.arc(ms[0],ms[1],Rm,0,7);ctx.clip();half(sd);half(toE);ctx.fillStyle=ctx.createPattern(penCv,'repeat');ctx.fillRect(ms[0]-Rm,ms[1]-Rm,Rm*2,Rm*2);ctx.restore();}
+    const line=(n,dashA)=>{const p=[-n[1],n[0]],L=Rm*1.32;ctx.save();ctx.setLineDash(dashA);ctx.beginPath();ctx.moveTo(ms[0]-p[0]*L,ms[1]-p[1]*L);ctx.lineTo(ms[0]+p[0]*L,ms[1]+p[1]*L);ctx.lineWidth=3.5;ctx.strokeStyle=INK;ctx.stroke();ctx.restore();};
+    if(st.term)line(sd,[9,7]);
+    if(st.vis)line(toE,[]);
+    ctx.beginPath();ctx.arc(ms[0],ms[1],Rm,0,7);ctx.lineWidth=3;ctx.strokeStyle=INK;ctx.stroke();
+    if(!st.snap)label(ctx,ms[0]+ud[0]*(Rm+20),ms[1]+ud[1]*(Rm+20),'달',Math.max(15,Ro*.14));
+    if(view){const v=prep(view),R=Math.min(v.W,v.H)*.36;
+      renderBall(v.ctx,v.W/2,v.H/2-6,R,cam(st.m+Math.PI,0),{sun:[1,0,0],mer:false,nums:false});
+      label(v.ctx,v.W/2,v.H/2+R+30,st.snap?st.snap+' 위치':'',Math.max(18,R*.16));
+      rt.textContent='지구에서 본 달';}
+    self.dirty=false;
+  };
+  upd();return self;
+}
+
+/* ---------- 쪽 넘기기 ---------- */
+const stage=document.getElementById('stage'),slides=[...document.querySelectorAll('section.slide')];
+const sims=new Map();
+slides.forEach(s=>s.querySelectorAll('.sim').forEach(b=>{const o=b.dataset.sim==='ball'?BallSim(b):OrbitSim(b);sims.set(b,o);}));
+const dots=document.getElementById('dots');slides.forEach(()=>dots.appendChild(document.createElement('i')));
+let cur=0,introT=null;
+function fit(){SCALE=Math.min(innerWidth/1280,innerHeight/720);const x=(innerWidth-1280*SCALE)/2,y=(innerHeight-720*SCALE)/2;stage.style.transform=`translate(${x}px,${y}px) scale(${SCALE})`;sims.forEach(o=>o.dirty=true);}
+function howIntro(s){const box=s.querySelector('.sim'),how=s.querySelector('.how');if(!box||!how)return;
+  box.querySelectorAll('.intro').forEach(e=>e.remove());const d=document.createElement('div');d.className='intro';
+  d.innerHTML=`<div class="card">${[...how.children].map(x=>`<div>${x.innerHTML}</div>`).join('')}<div class="hint">누르면 바로 시작해요</div></div>`;
+  box.appendChild(d);const close=()=>{d.classList.add('gone');setTimeout(()=>d.remove(),600);};d.addEventListener('pointerdown',close);clearTimeout(introT);introT=setTimeout(close,3000);}
+const GUIDE=document.body.dataset.mode==='guide';
+function go(i,fromHash){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;const s=slides[i];s.classList.add('active');
+  document.getElementById('cnt').textContent=`${i+1} / ${slides.length}`;document.getElementById('btitle').textContent=s.dataset.title||'';
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+  document.getElementById('prev').disabled=i===0;const nx=document.getElementById('next');nx.disabled=i===slides.length-1;
+  s.querySelectorAll('.sim').forEach(b=>sims.get(b).dirty=true);howIntro(s);
+  if(!GUIDE&&!fromHash)try{history.replaceState(null,'','#'+(i+1));}catch(_){}}
+document.getElementById('prev').onclick=e=>{go(cur-1);e.currentTarget.blur();};
+document.getElementById('next').onclick=e=>{go(cur+1);e.currentTarget.blur();};
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const k=slides.findIndex(s=>s.id===b.dataset.go);if(k>=0)go(k);}));
+document.querySelectorAll('.check li').forEach(li=>li.addEventListener('click',()=>li.classList.toggle('done')));
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
+  const k=e.key;if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(cur+1);}else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(cur-1);}
+  else if(k==='Home')go(0);else if(k==='End')go(slides.length-1);
+  else if(k==='f'||k==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(_){}}});
+// 손가락으로 옆으로 밀기(시뮬레이션 밖에서만)
+let sw=null;stage.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.target.closest('.sim,button'))return;sw=[e.clientX,e.clientY];});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw[0],dy=e.clientY-sw[1];sw=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));});
+addEventListener('resize',fit);fit();
+let start=0;const h=location.hash.match(/^#(\d+)$/);if(h&&!GUIDE)start=+h[1]-1;go(start,true);
+let lt=performance.now();
+(function loop(t){const dt=Math.min(.05,(t-lt)/1000);lt=t;slides[cur].querySelectorAll('.sim').forEach(b=>{const o=sims.get(b);if(o.tick)o.tick(dt);if(o.dirty)o.draw();});requestAnimationFrame(loop);})(lt);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>sims.forEach(o=>o.dirty=true));
+})();
+</script>
+</body>
+</html>
